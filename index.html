@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎀 Coquette Blurting Timer 🎀</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..700;1,400..700&family=Playpen+Sans:wght@300;400;600&display=swap');
+
+        :root {
+            --pink-soft: #fbc4cb;
+            --pink-light: #fbecee;
+            --pink-dark: #d47a86;
+            --cream: #fffdf9;
+            --text-color: #5a4b4c;
+        }
+
+        body {
+            background-color: var(--pink-light);
+            font-family: 'Playpen Sans', cursive, sans-serif;
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            background-image: radial-gradient(var(--pink-soft) 1px, transparent 0);
+            background-size: 24px 24px;
+        }
+
+        .container {
+            background-color: var(--cream);
+            border: 3px double var(--pink-soft);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 650px;
+            width: 100%;
+            box-shadow: 0 10px 25px rgba(212, 122, 134, 0.15);
+            text-align: center;
+            position: relative;
+            transition: all 0.4s ease-in-out;
+        }
+
+        .container::before {
+            content: "🎀";
+            font-size: 2rem;
+            position: absolute;
+            top: -25px;
+            left: calc(50% - 1rem);
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 2.2rem;
+            color: var(--pink-dark);
+            margin-top: 10px;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 25px;
+            opacity: 0.8;
+        }
+
+        /* Controls Section */
+        .controls-section {
+            background-color: white;
+            border: 1px dashed var(--pink-soft);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 25px;
+        }
+
+        .timer-settings {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .input-group label {
+            font-size: 0.85rem;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .input-group input {
+            width: 70px;
+            padding: 8px;
+            border: 1px solid var(--pink-soft);
+            border-radius: 8px;
+            text-align: center;
+            font-family: inherit;
+            color: var(--text-color);
+            background-color: var(--cream);
+        }
+
+        .input-group input:focus {
+            outline: 2px solid var(--pink-dark);
+        }
+
+        .mode-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        /* Timer Display */
+        .timer-display {
+            font-family: 'Playfair Display', serif;
+            font-size: 4.5rem;
+            font-weight: bold;
+            color: var(--pink-dark);
+            margin: 15px 0;
+            text-shadow: 1px 1px 0px white;
+        }
+
+        .current-mode-title {
+            font-size: 1.2rem;
+            font-style: italic;
+            margin-bottom: 15px;
+            color: var(--pink-dark);
+        }
+
+        /* Action Buttons */
+        .btn {
+            background-color: white;
+            border: 1px solid var(--pink-soft);
+            color: var(--text-color);
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 0px var(--pink-soft);
+        }
+
+        .btn:hover {
+            background-color: var(--pink-soft);
+            color: white;
+            transform: translateY(1px);
+            box-shadow: 0 2px 0px var(--pink-dark);
+        }
+
+        .btn:active {
+            transform: translateY(3px);
+            box-shadow: none;
+        }
+
+        .btn.active-mode {
+            background-color: var(--pink-dark);
+            color: white;
+            border-color: var(--pink-dark);
+            box-shadow: 0 3px 0px #b35965;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        /* Workspace / Blurting Area */
+        .workspace {
+            text-align: left;
+            transition: all 0.3s ease-in-out;
+        }
+
+        .workspace.hidden {
+            display: none;
+        }
+
+        .workspace label {
+            font-size: 0.95rem;
+            display: block;
+            margin-bottom: 8px;
+            font-style: italic;
+        }
+
+        textarea {
+            width: 100%;
+            height: 180px;
+            padding: 15px;
+            border: 1px solid var(--pink-soft);
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 1rem;
+            color: var(--text-color);
+            background-color: white;
+            resize: vertical;
+            box-sizing: border-box;
+            line-height: 1.6;
+        }
+
+        textarea:focus {
+            outline: 2px solid var(--pink-dark);
+        }
+
+        textarea::placeholder {
+            color: #ccc0c2;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Coquette Blurting Studio</h1>
+        <div class="subtitle">✧ read, retain, & blurt ✧</div>
+
+        <!-- Customizations & Mode Toggles -->
+        <div class="controls-section">
+            <div class="timer-settings">
+                <div class="input-group">
+                    <label for="reading-time">Reading (min)</label>
+                    <input type="number" id="reading-time" value="10" min="1" max="60">
+                </div>
+                <div class="input-group">
+                    <label for="blurting-time">Blurting (min)</label>
+                    <input type="number" id="blurting-time" value="5" min="1" max="60">
+                </div>
+            </div>
+
+            <div class="mode-buttons">
+                <button class="btn active-mode" id="read-mode-btn" onclick="switchMode('reading')">📖 Reading Notes</button>
+                <button class="btn" id="blurt-mode-btn" onclick="switchMode('blurting')">🧠 Blurting Time</button>
+            </div>
+        </div>
+
+        <!-- Active Timer Display -->
+        <div class="current-mode-title" id="current-mode-text">Current Mode: Reading Notes</div>
+        <div class="timer-display" id="timer-clock">10:00</div>
+
+        <!-- Timer Controls -->
+        <div class="action-buttons">
+            <button class="btn" id="start-btn" onclick="startTimer()">Start</button>
+            <button class="btn" id="pause-btn" onclick="pauseTimer()" style="display:none;">Pause</button>
+            <button class="btn" id="reset-btn" onclick="resetTimer()">Reset</button>
+        </div>
+
+        <!-- Interactive Notepad Area (Hidden during reading sessions) -->
+        <div class="workspace hidden" id="workspace-area">
+            <label for="blurting-area">🎀 Timer started! Hide your source material and write down everything you remember:</label>
+            <textarea id="blurting-area" placeholder="Quick! Blurt out everything left in your memory before the timer ends! Don't worry about spelling..."></textarea>
+        </div>
+    </div>
+
+    <script>
+        // State variables
+        let timer;
+        let timeLeft; 
+        let isRunning = false;
+        let currentMode = 'reading'; 
+
+        // DOM Elements
+        const clockDisplay = document.getElementById('timer-clock');
+        const modeText = document.getElementById('current-mode-text');
+        const startBtn = document.getElementById('start-btn');
+        const pauseBtn = document.getElementById('pause-btn');
+        const readingInput = document.getElementById('reading-time');
+        const blurtingInput = document.getElementById('blurting-time');
+        const readModeBtn = document.getElementById('read-mode-btn');
+        const blurtModeBtn = document.getElementById('blurt-mode-btn');
+        const workspaceArea = document.getElementById('workspace-area');
+
+        // Initialize Timer Duration
+        function initTimer() {
+            if (currentMode === 'reading') {
+                timeLeft = parseInt(readingInput.value) * 60;
+            } else {
+                timeLeft = parseInt(blurtingInput.value) * 60;
+            }
+            updateDisplay();
+        }
+
+        // Update countdown text
+        function updateDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            clockDisplay.innerText = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Handle Mode Swapping & Layout shifting
+        function switchMode(mode) {
+            clearInterval(timer);
+            isRunning = false;
+            currentMode = mode;
+            
+            if (mode === 'reading') {
+                readModeBtn.classList.add('active-mode');
+                blurtModeBtn.classList.remove('active-mode');
+                modeText.innerText = "Current Mode: Reading & Reviewing";
+                workspaceArea.classList.add('hidden'); // Hides the typing field entirely
+            } else {
+                blurtModeBtn.classList.add('active-mode');
+                readModeBtn.classList.remove('active-mode');
+                modeText.innerText = "Current Mode: Blurting Time";
+                workspaceArea.classList.remove('hidden'); // Shows typing area only for blurting
+            }
+
+            showStartButton();
+            initTimer();
+        }
+
+        // Timer engine controls
+        function startTimer() {
+            if (!isRunning) {
+                isRunning = true;
+                startBtn.style.display = 'none';
+                pauseBtn.style.display = 'inline-block';
+                
+                timer = setInterval(() => {
+                    if (timeLeft > 0) {
+                        timeLeft--;
+                        updateDisplay();
+                    } else {
+                        clearInterval(timer);
+                        isRunning = false;
+                        playChime();
+                        showStartButton();
+                        alert(`🎀 ${currentMode === 'reading' ? 'Reading' : 'Blurting'} session complete! ✨`);
+                    }
+                }, 1000);
+            }
+        }
+
+        function pauseTimer() {
+            clearInterval(timer);
+            isRunning = false;
+            showStartButton();
+        }
+
+        function resetTimer() {
+            clearInterval(timer);
+            isRunning = false;
+            showStartButton();
+            initTimer();
+        }
+
+        function showStartButton() {
+            startBtn.style.display = 'inline-block';
+            pauseBtn.style.display = 'none';
+        }
+
+        // Browser-synthesized audio alert
+        function playChime() {
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AudioContext();
+                
+                let osc1 = ctx.createOscillator();
+                let gain1 = ctx.createGain();
+                osc1.type = 'sine';
+                osc1.frequency.setValueAtTime(523.25, ctx.currentTime); 
+                gain1.gain.setValueAtTime(0.3, ctx.currentTime);
+                gain1.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 1.5);
+                osc1.connect(gain1);
+                gain1.connect(ctx.destination);
+                osc1.start();
+                osc1.stop(ctx.currentTime + 1.5);
+
+                let osc2 = ctx.createOscillator();
+                let gain2 = ctx.createGain();
+                osc2.type = 'sine';
+                osc2.frequency.setValueAtTime(659.25, ctx.currentTime + 0.3); 
+                gain2.gain.setValueAtTime(0, ctx.currentTime);
+                gain2.gain.setValueAtTime(0.2, ctx.currentTime + 0.3);
+                gain2.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 1.8);
+                osc2.connect(gain2);
+                gain2.connect(ctx.destination);
+                osc2.start(ctx.currentTime + 0.3);
+                osc2.stop(ctx.currentTime + 1.8);
+            } catch (e) {
+                console.log("Audio skipped: ", e);
+            }
+        }
+
+        // Live input adjustment listeners
+        readingInput.addEventListener('input', () => {
+            if (currentMode === 'reading' && !isRunning) initTimer();
+        });
+        blurtingInput.addEventListener('input', () => {
+            if (currentMode === 'blurting' && !isRunning) initTimer();
+        });
+
+        initTimer();
+    </script>
+</body>
+</html>
